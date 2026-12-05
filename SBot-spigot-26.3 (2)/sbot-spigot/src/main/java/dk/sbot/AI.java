@@ -33,7 +33,7 @@ import java.util.*;
  * blueprint construction with a request-sign queue, creative flight and instant builds.
  */
 public class AI {
-    private static final double WALK = 0.215;   // blocks per tick (about 4.3 b/s)
+    private static final double WALK = 0.215;
 
     private final SBotPlugin plugin;
     private final Random rnd = new Random();
@@ -42,9 +42,6 @@ public class AI {
 
     public AI(SBotPlugin plugin) { this.plugin = plugin; }
 
-    // =====================================================================
-    //  Main loop
-    // =====================================================================
     public void tick() {
         tick++;
         pathBudget = 1;
@@ -115,9 +112,6 @@ public class AI {
         }
     }
 
-    // =====================================================================
-    //  Targeting
-    // =====================================================================
     private Player followPlayer(Team t, Player owner) {
         if (t.followUuid != null) {
             Player p = Bukkit.getPlayer(t.followUuid);
@@ -217,9 +211,6 @@ public class AI {
         b.target = tgt;
     }
 
-    // =====================================================================
-    //  Movement primitives
-    // =====================================================================
     private static boolean solid(World w, int x, int y, int z) { return !w.getBlockAt(x, y, z).isPassable(); }
 
     private void face(LivingEntity e, double dx, double dz) {
@@ -246,7 +237,6 @@ public class AI {
         return false;
     }
 
-    /** Walk toward a point (hops 1-block steps). Creative bots fly instead. Returns true when arrived. */
     private boolean moveToward(Bot b, double tx, double ty, double tz, double sp, double stop) {
         if (b.team.creative) return fly(b, tx, ty, tz, sp, stop);
         LivingEntity e = b.e;
@@ -282,7 +272,6 @@ public class AI {
         b.lastZ = l.getZ();
     }
 
-    /** A place to stand at/near loc (scans downward). */
     public static Location safe(Location l) {
         World w = l.getWorld();
         int x = l.getBlockX(), z = l.getBlockZ();
@@ -295,7 +284,6 @@ public class AI {
         return l;
     }
 
-    /** Standable spot next to a block (for teleporting a stuck builder close to its job). */
     private Location standNear(Block blk) {
         World w = blk.getWorld();
         int[][] offs = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 2, 0 }, { -2, 0 }, { 0, 2 }, { 0, -2 } };
@@ -314,9 +302,6 @@ public class AI {
         b.stuck = 0;
     }
 
-    // =====================================================================
-    //  Formation
-    // =====================================================================
     private void formation(Team t, Bot b, Player owner, int n) {
         if (t.anchor != null && t.anchor.getWorld() != null) {
             formationTo(t, b, t.anchor, t.anchorYaw, retreatSprint(t, b), n);
@@ -353,9 +338,6 @@ public class AI {
         }
     }
 
-    // =====================================================================
-    //  Goto: A* pathfinding to a player or coordinates
-    // =====================================================================
     private Location gotoTarget(Team t) {
         if (t.gotoPlayer != null) {
             Player p = Bukkit.getPlayer(t.gotoPlayer);
@@ -370,7 +352,7 @@ public class AI {
         Location l = b.e.getLocation();
         double dx = tgt.getX() - l.getX(), dz = tgt.getZ() - l.getZ(), dy = tgt.getY() - l.getY();
         double hd = Math.sqrt(dx * dx + dz * dz);
-        if (hd < 7 && Math.abs(dy) < 4) {                    // arrived: stand in formation around the target
+        if (hd < 7 && Math.abs(dy) < 4) {
             b.path = null;
             formationTo(t, b, tgt, tgt.getYaw(), false, n);
             return;
@@ -405,7 +387,7 @@ public class AI {
         World w = e.getWorld();
         Location l = e.getLocation();
 
-        for (int[] br : s.breaks) {                          // 1. dig
+        for (int[] br : s.breaks) {
             Block bb = w.getBlockAt(br[0], br[1], br[2]);
             if (!bb.getType().isAir() && !bb.isLiquid()) {
                 if (b.mineBlock == null || !b.mineBlock.equals(bb)) { b.mineBlock = bb; b.mineProgress = 0; b.mineNeed = needTicks(b, bb); }
@@ -413,7 +395,7 @@ public class AI {
                 return;
             }
         }
-        if (s.place != null) {                               // 2. bridge / pillar
+        if (s.place != null) {
             Block pb = w.getBlockAt(s.place[0], s.place[1], s.place[2]);
             if (Project.replaceable(pb)) {
                 boolean ownCell = l.getBlockX() == s.place[0] && l.getBlockZ() == s.place[2] && l.getBlockY() == s.place[1];
@@ -426,7 +408,7 @@ public class AI {
                 return;
             }
         }
-        double tx = s.x + 0.5, tz = s.z + 0.5;               // 3. move
+        double tx = s.x + 0.5, tz = s.z + 0.5;
         moveToward(b, tx, s.y, tz, speed(t), 0.2);
         trackStuck(b);
         if (Math.abs(l.getX() - tx) < 0.5 && Math.abs(l.getZ() - tz) < 0.5 && Math.abs(l.getY() - s.y) < 1.2) {
@@ -436,9 +418,6 @@ public class AI {
         if (b.stuck > 100) { b.path = null; b.stuck = 0; b.pathFails++; }
     }
 
-    // =====================================================================
-    //  PvP
-    // =====================================================================
     public static double weaponDamage(Material m) {
         String n = m.name();
         if (n.endsWith("_SWORD"))
@@ -564,7 +543,7 @@ public class AI {
                 trackStuck(b);
                 return;
             }
-            if ((e.isOnGround() || t.creative) && b.atkCool <= 0) {                 // launch
+            if ((e.isOnGround() || t.creative) && b.atkCool <= 0) {
                 e.setGravity(true);
                 e.setVelocity(new Vector(nx * 0.12, 1.0, nz * 0.12));
                 b.airState = 1; b.airTicks = 0; b.apexY = el.getY();
@@ -576,11 +555,11 @@ public class AI {
         b.airTicks++;
         if (el.getY() > b.apexY) b.apexY = el.getY();
         Vector v = e.getVelocity();
-        if (b.airState == 1) {                                                       // rising, steer over target
+        if (b.airState == 1) {
             double steer = Math.min(0.3, hd * 0.1) * (0.6 + sk * 0.04);
             e.setVelocity(new Vector(nx * steer, v.getY(), nz * steer));
             if (v.getY() <= 0.02 || b.airTicks > 30) b.airState = 2;
-        } else {                                                                     // dive
+        } else {
             Vector dir = new Vector(dx, dy + 0.5, dz).normalize().multiply(0.95);
             e.setVelocity(dir);
             face(e, nx, nz);
@@ -618,11 +597,11 @@ public class AI {
         }
         b.airTicks++;
         Vector vel;
-        if (b.airState == 1) {                                                       // climb / circle
+        if (b.airState == 1) {
             Vector goal = new Vector(dx, tl.getY() + 9 - el.getY(), dz);
             vel = goal.clone().normalize().multiply(0.85);
             if (b.atkCool <= 0 && hd < 18 && el.getY() > tl.getY() + 4) b.airState = 2;
-        } else {                                                                     // dive pass
+        } else {
             vel = new Vector(dx, dy + 1.0, dz).normalize().multiply(1.1);
             if (d <= 2.8) {
                 double dmg = weaponDamage(hand(e)) + 3 + sk * 0.6;
@@ -650,7 +629,7 @@ public class AI {
         b.atkCool--;
 
         if (d > 18) { moveToward(b, tl.getX(), tl.getY(), tl.getZ(), speed(t), 14); trackStuck(b); }
-        else if (d < 6) {                                                            // back away
+        else if (d < 6) {
             Vector v = e.getVelocity();
             e.setVelocity(new Vector(-nx * speed(t), v.getY(), -nz * speed(t)));
             face(e, nx, nz);
@@ -673,9 +652,6 @@ public class AI {
         }
     }
 
-    // =====================================================================
-    //  Scaffolding: pillar up and bridge gaps
-    // =====================================================================
     private void placeScaffold(Team t, Bot b, Block blk) {
         Team.track(t.scaffoldRecord(), blk);
         blk.setType(t.buildMat);
@@ -716,9 +692,6 @@ public class AI {
         }
     }
 
-    // =====================================================================
-    //  Digging: mine / gather / goto-allow
-    // =====================================================================
     private static double toolSpeed(Material m) {
         String n = m.name();
         return n.startsWith("NETHERITE") ? 9 : n.startsWith("DIAMOND") ? 8 : n.startsWith("IRON") ? 6
@@ -734,7 +707,6 @@ public class AI {
         return Math.min(400, Math.max(2, (int) Math.ceil(h * 100)));
     }
 
-    /** One tick of digging a block. Returns true when the block is gone. kind: 0 mine, 1 gather, 2 discard. */
     private boolean digTick(Team t, Bot b, Block blk, Player owner, int kind) {
         LivingEntity e = b.e;
         Location c = blk.getLocation().add(0.5, 0.5, 0.5);
@@ -834,9 +806,6 @@ public class AI {
         mineLoop(t, b, owner, t.gather, 1);
     }
 
-    // =====================================================================
-    //  Construction with a queue and request sign
-    // =====================================================================
     private void standInLine(Team t, Bot b, Player owner) {
         int i = Math.max(0, t.waiting.indexOf(b));
         double bx, by, bz, dx, dz;
@@ -864,7 +833,6 @@ public class AI {
         return sb.toString();
     }
 
-    /** Place/update the "Can I get <block>?" sign near the depot (or owner). */
     private void updateSign(Team t, Player owner, Project pr) {
         if (!t.signs || owner == null) return;
         Map<Material, Integer> miss = pr.missing(t);
@@ -900,9 +868,6 @@ public class AI {
         }
     }
 
-    // =====================================================================
-    //  Status board sign (/sbot board)
-    // =====================================================================
     private static String trunc(String s, int n) { return s.length() > n ? s.substring(0, n) : s; }
 
     public void placeBoard(Player p, Team t) {
@@ -1023,7 +988,7 @@ public class AI {
                 if (b.navCd > 4) { pr.release(b.cur, t); b.cur = -1; b.navCd = 0; }
                 return;
             }
-            Location bl = e.getLocation();                       // don't stand in the target cell
+            Location bl = e.getLocation();
             if (bl.getBlockX() == x && bl.getBlockZ() == z && (bl.getBlockY() == y || bl.getBlockY() + 1 == y)) {
                 Vector v = e.getVelocity();
                 e.setVelocity(new Vector(0.2, v.getY(), 0.2));
@@ -1049,9 +1014,6 @@ public class AI {
         b.cur = -1;
     }
 
-    // =====================================================================
-    //  Shared actions (commands + horn)
-    // =====================================================================
     public void rally(Team t, Player p) {
         List<Bot> list = new ArrayList<>(t.bots);
         for (int i = 0; i < list.size(); i++) {
