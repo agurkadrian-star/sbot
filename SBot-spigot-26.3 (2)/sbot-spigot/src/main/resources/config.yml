@@ -1,0 +1,19 @@
+# SBot config
+max-bots-per-team: 300
+max-bots-per-player: 600
+default-type: HUSK          # HUSK, ZOMBIE, DROWNED, SKELETON, STRAY, WITHER_SKELETON, ZOMBIFIED_PIGLIN
+silent-bots: true
+bots-drop-items: false      # if false bots drop neither gear nor xp
+owner-can-hurt-bots: false
+horn-cooldown-ticks: 40
+autosave-minutes: 5
+max-build-blocks: 60000
+fast-blocks-per-tick: 6000   # speed of /sbot worldedit (instant) builds and cleanups
+normal-cleanup-per-tick: 800
+
+# Optional: let Claude design builds from free text ("/sbot build black market").
+# Leave api-key empty to use the built-in procedural generators.
+ai-builder:
+  api-key: ""
+  model: claude-sonnet-5-5
+  max-tokens: 8000

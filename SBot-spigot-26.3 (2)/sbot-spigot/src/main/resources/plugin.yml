@@ -1,0 +1,21 @@
+name: SBot
+version: ${project.version}
+main: dk.sbot.SBotPlugin
+api-version: '1.21'
+description: Bot armies - formations, PvP AI, mining, building (blueprints, AI builder, WorldEdit), creative mode, pathfinding and goat-horn commands.
+softdepend: [WorldEdit]
+commands:
+  sbot:
+    description: Control your bots
+    usage: /sbot commands
+    aliases: [bots]
+permissions:
+  sbot.use:
+    description: Use /sbot
+    default: op
+  sbot.admin:
+    description: Admin commands (reload, admin list/killall)
+    default: op
+  sbot.unlimited:
+    description: No bot limits
+    default: op
