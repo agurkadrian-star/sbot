@@ -20,12 +20,14 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+          cache-dependency-path: 'SBot-spigot-26.3 (2)/sbot-spigot/pom.xml'
 
-      - name: Build plugin
+      - name: Build SBot
+        working-directory: SBot-spigot-26.3 (2)/sbot-spigot
         run: mvn -B clean package
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
           name: SBot-JAR
-          path: target/*.jar
+          path: 'SBot-spigot-26.3 (2)/sbot-spigot/target/*.jar'
