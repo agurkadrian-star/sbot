@@ -1077,7 +1077,6 @@ public class AI {
         t.fastQueue.clear();
         while (!t.history.isEmpty()) n += t.queueUndo(t.history.poll());
         t.scaffoldRec = null;
-        t.placed.clear();
         return n;
     }
 
